@@ -183,7 +183,7 @@
 
 <div class="container">
     <h1>Exploration des Nombres Complexes</h1>
-    <p style="margin: 0 0 10px 0; color: #64748b; font-style: italic;">Manipulez le point $z$ pour illustrer les propriétés ci-dessous.</p>
+    <p style="margin: 0 0 10px 0; color: #64748b; font-style: italic;">Manipulez le point d'affixe $z$ pour illustrer les propriétés ci-dessous.</p>
 
     <div id="math-output" class="formula-display"></div>
 
@@ -296,7 +296,48 @@
             </ul>
         </div>
     </div>
+    <div class="card" style="border-left-color: var(--primary);">
+        <h2>6. Affixes de points et de vecteurs</h2>
+        <p>Dans le plan muni d'un repère orthonormé $(O; \vec{u}, \vec{v})$, on établit un lien direct entre la géométrie et les nombres complexes.</p>
+        
+        <h3>Affixe d'un point</h3>
+        <p>À tout nombre complexe $z = a + ib$, on associe un unique point $M$ de coordonnées $(a, b)$.</p>
+        <ul>
+            <li>Le nombre $z$ est appelé <strong>affixe</strong> du point $M$, noté $z_M$.</li>
+            <li>Le point $M$ est appelé <strong>image</strong> du nombre complexe $z$.</li>
+        </ul>
 
+        <h3>Affixe d'un vecteur</h3>
+        <p>À tout vecteur $\vec{w}$ de coordonnées $(x; y)$, on associe son affixe $z_{\vec{w}} = x + iy$.</p>
+        <div class="theorem">
+            <strong>Vecteur $\vec{AB}$ :</strong> Si $A$ et $B$ sont deux points d'affixes respectives $z_A$ et $z_B$, alors l'affixe du vecteur $\vec{AB}$ est :
+            $$z_{\vec{AB}} = z_B - z_A$$
+        </div>
+
+        <h3>Lien Affixe / Coordonnées</h3>
+        <table style="width: 100%; border-collapse: collapse; margin-top: 10px; text-align: center;">
+            <thead>
+                <tr style="background-color: #f1f5f9;">
+                    <th style="padding: 10px; border: 1px solid #cbd5e1;">Géométrie (Coordonnées)</th>
+                    <th style="padding: 10px; border: 1px solid #cbd5e1;">Algèbre (Complexes)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #cbd5e1;">Point $M(x ; y)$</td>
+                    <td style="padding: 10px; border: 1px solid #cbd5e1;">$z_M = x + iy$</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #cbd5e1;">Vecteur $\vec{w} \begin{pmatrix} x \\ y \end{pmatrix}$</td>
+                    <td style="padding: 10px; border: 1px solid #cbd5e1;">$z_{\vec{w}} = x + iy$</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #cbd5e1;">Milieu $I$ de $[AB]$<br>$z_A$ affixe de $A$ et $z_B$ affixe de $B$</td>
+                    <td style="padding: 10px; border: 1px solid #cbd5e1;">$z_I = \dfrac{z_A + z_B}{2}$</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
 </div>
 
 
