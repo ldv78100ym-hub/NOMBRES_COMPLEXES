@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Entraînement Chronométré - Complexes</title>
+    
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap');
+
+    :root { 
+        --slate-900: #0f172a;
+        --slate-700: #334155;
+        --slate-500: #64748b;
+        --slate-200: #e2e8f0;
+        --indigo-600: #4f46e5;
+        --emerald-500: #10b981;
+        --rose-500: #f43f5e;
+        --amber-500: #f59e0b;
+        --bg-main: #f8fafc;
+    }
+
+    body { 
+        font-family: 'Plus Jakarta Sans', sans-serif; 
+        color: var(--slate-900); 
+        background-color: var(--bg-main); 
+        margin: 0; 
+        padding: 0; 
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* --- Header & Progress --- */
+    header {
+        background: white;
+        padding: 20px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        z-index: 10;
+    }
+
+    .progress-container {
+        display: flex;
+        gap: 5px;
+    }
+
+    .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background-color: var(--slate-200);
+        transition: all 0.3s;
+    }
+    .dot.active { background-color: var(--indigo-600); transform: scale(1.2); }
+    .dot.done { background-color: var(--emerald-500); }
+
+    /* --- Timer --- */
+    .timer-wrapper {
+        position: relative;
+        height: 6px;
+        background: var(--slate-200);
+        width: 100%;
+    }
+    .timer-bar {
+        height: 100%;
+        background: var(--indigo-600);
+        width: 100%;
+        transition: width 1s linear, background-color 0.5s;
+    }
+    .timer-display {
+        font-family: monospace;
+        font-weight: 800;
+        font-size: 1.5em;
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: white;
+        padding: 10px 20px;
+        border-radius: 50px;
+        box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+        border: 2px solid var(--slate-200);
+        z-index: 100;
+    }
+
+    /* --- Main Content --- */
+    main {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        max-width: 800px;
+        margin: 0 auto;
+        width: 100%;
+    }
+
+    .card {
+        background: white;
+        width: 100%;
+        padding: 40px;
+        border-radius: 24px;
+        box-shadow: 0 20px 25px -5px rgba(0,0,0,0.05);
+        text-align: center;
+        transition: transform 0.3s;
+    }
+
+    h2 {
+        color: var(--indigo-600);
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        font-size: 0.9em;
+        margin-bottom: 20px;
+    }
+
+    .stmt {
+        font-size: 1.6em;
+        margin: 30px 0;
+        min-height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* --- Controls --- */
+    .action-area {
+        margin-top: 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        align-items: center;
+    }
+
+    .btn-group {
+        display: flex;
+        gap: 15px;
+    }
+
+    button {
+        padding: 14px 28px;
+        border-radius: 12px;
+        border: none;
+        font-weight: 600;
+        font-size: 1em;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-primary { background: var(--slate-900); color: white; }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 15px rgba(0,0,0,0.2); }
+    
+    .btn-sol { background: white; border: 2px solid var(--slate-200); color: var(--slate-700); }
+    .btn-sol:hover { border-color: var(--slate-900); }
+
+    .btn-next { background: var(--indigo-600); color: white; display: none; }
+    .btn-next:hover { background: #4338ca; }
+
+    /* --- Solution Box --- */
+    #solution-box {
+        margin-top: 30px;
+        text-align: left;
+        background: #f1f5f9;
+        padding: 25px;
+        border-radius: 12px;
+        border-left: 4px solid var(--indigo-600);
+        display: none;
+        animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* --- Modal (Copyright) --- */
+    .modal {
+        display: none; 
+        position: fixed; 
+        z-index: 2000; 
+        left: 0;
+        top: 0;
+        width: 100%; 
+        height: 100%; 
+        overflow: auto; 
+        background-color: rgba(0,0,0,0.6); 
+        backdrop-filter: blur(4px);
+        animation: fadeIn 0.3s;
+    }
+
+    .modal-content {
+        background-color: #fefefe;
+        margin: 5% auto; 
+        padding: 30px;
+        border-radius: 16px;
+        width: 80%;
+        max-width: 650px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+        position: relative;
+    }
+
+    .close-modal {
+        color: #aaa;
+        float: right;
+        font-size: 28px;
+        font-weight: bold;
+        cursor: pointer;
+    }
+    .close-modal:hover { color: var(--slate-900); }
+
+    .legal-text {
+        text-align: left;
+        line-height: 1.6;
+        color: var(--slate-700);
+        font-size: 0.95em;
+    }
+    .legal-text h3 { color: var(--slate-900); margin-top: 20px; font-size: 1.1em; border-bottom: 2px solid var(--slate-200); padding-bottom: 8px;}
+    .legal-text strong { color: var(--slate-900); }
+
+    /* --- Footer --- */
+    footer {
+        padding: 20px;
+        text-align: center;
+        margin-top: auto;
+    }
+    .btn-copyright {
+        background: transparent;
+        color: var(--slate-500);
+        border: 1px solid var(--slate-200);
+        padding: 8px 16px;
+        font-size: 0.8em;
+        border-radius: 20px;
+    }
+    .btn-copyright:hover { background: white; color: var(--slate-900); border-color: var(--slate-900); }
+
+    /* --- Utility --- */
+    .hidden-store { display: none; }
+    .final-screen { text-align: center; display: none; }
+    .step { margin-bottom: 15px; line-height: 1.6; }
+    
+    </style>
+</head>
+<body>
+
+    <header>
+        <div style="font-weight: 800;">MASTER COMPLEXES <span style="font-weight:300; color:var(--slate-700)">| Chrono</span></div>
+        <div class="progress-container">
+            <div class="dot" id="dot-0"></div>
+            <div class="dot" id="dot-1"></div>
+            <div class="dot" id="dot-2"></div>
+            <div class="dot" id="dot-3"></div>
+            <div class="dot" id="dot-4"></div>
+        </div>
+    </header>
+
+    <div class="timer-wrapper">
+        <div id="timer-bar" class="timer-bar"></div>
+    </div>
+    
+    <div id="timer-text" class="timer-display">00:00</div>
+
+    <main>
+        <div id="start-screen" class="card">
+            <h1>Prêt à relever le défi ?</h1>
+            <p style="color:var(--slate-700); margin: 20px 0;">
+                Vous allez enchaîner <strong>5 types d'exercices</strong>.<br>
+                Chaque exercice a un temps imparti basé sur sa difficulté.<br>
+                Ne regardez la solution que si vous êtes bloqué ou avez fini.
+            </p>
+            <button class="btn-primary" onclick="startSequence()">Lancer le Chronomètre</button>
+        </div>
+
+        <div id="game-screen" class="card" style="display:none;">
+            <h2 id="ex-title">Type d'exercice</h2>
+            <p id="ex-instruction" style="color:#64748b">Consigne...</p>
+            
+            <div id="ex-statement" class="stmt"></div>
+
+            <div class="action-area">
+                <div class="btn-group">
+                    <button class="btn-sol" id="btn-show-sol" onclick="showSolution()">Voir Solution</button>
+                    <button class="btn-next" id="btn-next-ex" onclick="nextExercise()">Exercice Suivant</button>
+                </div>
+            </div>
+
+            <div id="solution-box"></div>
+        </div>
+
+        <div id="end-screen" class="final-screen">
+            <h1 style="font-size: 3em;">Terminé !</h1>
+            <p>Session d'entraînement complétée.</p>
+            <button class="btn-primary" onclick="location.reload()">Recommencer</button>
+        </div>
+    </main>
+
+    <footer>
+        <button class="btn-copyright" onclick="openModal()">⚖️ Droits d'Auteur</button>
+    </footer>
+
+    <div id="copyrightModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeModal()">&times;</span>
+            <div class="legal-text">
+                <h2 style="margin-top:0;">⚖️ Droits d'Auteur et Licence d'Utilisation</h2>
+                <p><strong>Auteur :</strong> Yann Merdy (yann.merdy@gmail.com) - Janvier 2026</p>
+                
+                <h3>Licence d'Utilisation Non Commerciale</h3>
+                <p>Ce code HTML/CSS/JavaScript ainsi que le contenu généré par l'application ("Cours et Exercices Dynamiques : Nombres Complexes") sont la propriété intellectuelle exclusive de l'auteur, Yann Merdy.</p>
+                
+                <h3>Conditions :</h3>
+                <ul>
+                    <li><strong>Utilisation Privée et Éducative (Autorisée) :</strong> Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code et son contenu uniquement à des fins personnelles, éducatives et non lucratives.</li>
+                    <li><strong>Utilisation Commerciale (Interdite) :</strong> Toute utilisation, distribution, intégration ou reproduction du code ou du contenu (total ou partiel) à des fins commerciales, lucratives ou professionnelles est strictement interdite sans un accord écrit préalable et explicite de l'auteur.</li>
+                    <li><strong>Attribution :</strong> Toute reproduction ou modification doit conserver la mention de l'auteur originale (Yann Merdy) et la présente notice de droits d'auteur.</li>
+                </ul>
+                <p style="margin-top:20px; font-style: italic; font-size: 0.9em; color: var(--slate-500);">
+                    Pour toute demande d'utilisation commerciale ou de licence spécifique, veuillez contacter l'auteur à l'adresse indiquée ci-dessus.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="hidden-store">
+        <div id="ex1-stmt"></div> <div id="ex1-sol"></div>
+        <div id="ex2-stmt"></div> <div id="ex2-sol"></div>
+        <div id="ex3-stmt"></div> <div id="ex3-sol"></div>
+        <div id="ex4-stmt"></div> <div id="ex4-sol"></div>
+        <div id="ex5-stmt"></div> <div id="ex5-sol"></div>
+        <div id="ex6-stmt"></div> <div id="ex6-sol"></div>
+    </div>
+
+<script>
+    // --- GESTION DU MODAL ---
+    function openModal() {
+        document.getElementById("copyrightModal").style.display = "block";
+    }
+    function closeModal() {
+        document.getElementById("copyrightModal").style.display = "none";
+    }
+    // Fermer si clic en dehors
+    window.onclick = function(event) {
+        const modal = document.getElementById("copyrightModal");
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+
+    // --- UTILITAIRES MATHÉMATIQUES ---
+    function gcd(a, b) {
+        a = Math.abs(a); b = Math.abs(b);
+        while (b) { a %= b; [a, b] = [b, a]; }
+        return a;
+    }
+    function fmtFrac(num, den) {
+        if (den === 0) return "undefined";
+        if (num === 0) return "0";
+        const common = gcd(num, den);
+        let n = num / common;
+        let d = den / common;
+        if (d < 0) { n = -n; d = -d; }
+        return d === 1 ? `${n}` : `\\dfrac{${n}}{${d}}`;
+    }
+    function fmtSign(val, isFirst = false) {
+        if (val === 0) return isFirst ? "0" : ""; 
+        const v = Math.abs(val);
+        if (val > 0) return isFirst ? `${v}` : ` + ${v}`;
+        else return isFirst ? `-${v}` : ` - ${v}`;
+    }
+    function fmtSqrt(n) {
+        if (n === 0) return "0";
+        let a = 1, b = n;
+        for (let i = 2; i * i <= b; i++) {
+            while (b % (i * i) === 0) { a *= i; b /= (i * i); }
+        }
+        if (b === 1) return `${a}`;
+        if (a === 1) return `\\sqrt{${b}}`;
+        return `${a}\\sqrt{${b}}`;
+    }
+    const rnd = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const rndNoZero = (min, max) => { let r = 0; while(r===0) r = rnd(min,max); return r; };
+    function fmtZ(re, im) {
+        if (re === 0 && im === 0) return "0";
+        let res = "";
+        if (re !== 0) res += fmtSign(re, true);
+        if (im !== 0) {
+            let partIm = "";
+            if (Math.abs(im) === 1) partIm = (im > 0) ? (re !== 0 ? " + i" : "i") : (re !== 0 ? " - i" : "-i");
+            else partIm = fmtSign(im, re === 0) + "i";
+            res += partIm;
+        }
+        return res;
+    }
+
+    // --- GÉNÉRATEURS D'EXERCICES ---
+    function genEx1() {
+        const type = rnd(1, 2);
+        const a = rndNoZero(-5, 5), b = rndNoZero(-5, 5);
+        if (type === 1) { 
+            document.getElementById('ex1-stmt').innerHTML = `\\(z = (${fmtZ(a, b)})(${fmtZ(a, -b)})\\)`;
+            document.getElementById('ex1-sol').innerHTML = `<div class="step">On reconnaît l'identité \\((a+bi)(a-bi) = a^2 + b^2\\) :</div> \\(z = (${a})^2 + (${b})^2 = ${(a*a+b*b)}\\)`;
+        } else { 
+            const c = rndNoZero(-5, 5), d = rndNoZero(-5, 5), k = rnd(2, 4);
+            document.getElementById('ex1-stmt').innerHTML = `\\(z = ${k}(${fmtZ(a, b)}) - (${fmtZ(c, d)})\\)`;
+            document.getElementById('ex1-sol').innerHTML = `<div class="step">On développe :</div> \\(z = ${fmtSign(k*a, true)} ${fmtSign(k*b)}i ${fmtSign(-c)} ${fmtSign(-d)}i = ${fmtZ(k*a-c, k*b-d)}\\)`;
+        }
+    }
+
+    function genEx2() {
+        const type = rnd(1, 3);
+        const cMult = (r1, i1, r2, i2) => ({ re: r1 * r2 - i1 * i2, im: r1 * i2 + i1 * r2 });
+        const cPow = (r, i, n) => {
+            let res = { re: r, im: i };
+            for (let j = 1; j < n; j++) { res = cMult(res.re, res.im, r, i); }
+            return res;
+        };
+        let stmt="", sol="", result="";
+
+        if (type === 1) { 
+            const a = rndNoZero(-5, 5), b = rndNoZero(-5, 5), c = rndNoZero(-4, 4), d = rndNoZero(-4, 4);
+            stmt = `z = \\dfrac{${a} ${fmtSign(b)}i}{${c} ${fmtSign(d)}i}`;
+            const den = c * c + d * d;
+            const conjD = -d; 
+            const num = cMult(a, b, c, conjD);
+            sol = `Multiplier par le conjugué $(${c} ${fmtSign(conjD)}i)$.<br>Dénominateur : ${den}. Numérateur : ${num.re} ${fmtSign(num.im)}i.`;
+            result = `${fmtFrac(num.re, den)} ${num.im >= 0 ? '+' : '-'} ${fmtFrac(Math.abs(num.im), den)}i`;
+        } else if (type === 2) { 
+            const a = rndNoZero(-3, 3), b = rndNoZero(-2, 2), n = rnd(2, 3);
+            stmt = `z = (${a} ${fmtSign(b)}i)^{${n}}`;
+            const res = cPow(a, b, n);
+            sol = n===2 ? `Identité remarquable $(A+B)^2$.` : `Multiplier par lui-même ${n} fois.`;
+            result = `${fmtSign(res.re, true)} ${fmtSign(res.im)}i`;
+        } else {
+            const a = rndNoZero(-2, 2), b = rndNoZero(-2, 2), c = rndNoZero(-2, 2), d = rndNoZero(-2, 2);
+            stmt = `z = \\dfrac{(${a} ${fmtSign(b)}i)^2}{${c} ${fmtSign(d)}i}`;
+            const z1sq = cPow(a, b, 2);
+            const denFinal = c*c + d*d;
+            const conjD = -d;
+            const numFinal = cMult(z1sq.re, z1sq.im, c, conjD);
+            sol = `Calculer le carré en haut (${z1sq.re} ${fmtSign(z1sq.im)}i), puis multiplier par le conjugué du bas.`;
+            result = `${fmtFrac(numFinal.re, denFinal)} ${numFinal.im >= 0 ? '+' : '-'} ${fmtFrac(Math.abs(numFinal.im), denFinal)}i`;
+        }
+        document.getElementById('ex2-stmt').innerHTML = `\\[ ${stmt} \\]`;
+        document.getElementById('ex2-sol').innerHTML = `<div class="step">${sol}</div> <strong>Résultat :</strong> $z = ${result}$`;
+    }
+
+    function genEx3() {
+        const a = rndNoZero(-10, 10), b = rndNoZero(-10, 10), c = rndNoZero(-10, 10), d = rndNoZero(-10, 10);
+        const stmt = `(${a} ${fmtSign(b)}i)z = ${c} ${fmtSign(d)}i`;
+        const den = a * a + b * b;
+        const numRe = c * a + d * b;
+        const numIm = d * a - c * b;
+        const part1 = fmtFrac(numRe, den);
+        const part2 = fmtFrac(numIm, den);
+        let finalZ = part1 !== "0" ? part1 : "";
+        if (part2 !== "0") {
+            const absPart2 = part2.startsWith('-') ? part2.substring(1) : part2;
+            const sign = part2.startsWith('-') ? " - " : (finalZ !== "" ? " + " : "");
+            finalZ += sign + (absPart2 === "1" ? "i" : absPart2 + "i");
+        }
+        if(finalZ==="") finalZ="0";
+        document.getElementById('ex3-stmt').innerHTML = ` \\[ ${stmt} \\]`;
+        document.getElementById('ex3-sol').innerHTML = `Isoler z et multiplier par le conjugué. <br> <strong>Solution :</strong> $z = ${finalZ}$`;
+    }
+
+    function genEx4() {
+        const a = rndNoZero(-15, 15), b = rnd(-15, 15), c = rnd(-15, 15);
+        let aStr = (a === 1) ? "z^2" : (a === -1 ? "-z^2" : `${a}z^2`);
+        const stmt = `${aStr} ${fmtSign(b,false)}z ${fmtSign(c,false)} = 0`;
+        const delta = b * b - 4 * a * c;
+        const denRoot = 2 * Math.abs(a);
+        const termReal = fmtFrac(-b, 2 * a);
+        
+        let finalS = "";
+        if (delta === 0) finalS = `z = ${termReal}`;
+        else if (delta > 0) {
+            const root = fmtSqrt(delta);
+            const termRoot = `\\dfrac{${root}}{${denRoot}}`;
+            finalS = `z = ${termReal} + ${termRoot} \\text{ ou } z = ${termReal} - ${termRoot}`;
+        } else {
+            const root = fmtSqrt(Math.abs(delta));
+            const rootStr = (root === "1") ? "i" : root + "i";
+            const termRoot = `\\dfrac{${rootStr}}{${denRoot}}`;
+            finalS = `z = ${termReal} + ${termRoot} \\text{ ou } z = ${termReal} - ${termRoot}`;
+        }
+        document.getElementById('ex4-stmt').innerHTML = `\\[ ${stmt} \\]`;
+        document.getElementById('ex4-sol').innerHTML = `Utiliser la forme canonique ou le discriminant. <br>$\\Delta = ${delta}$.<br><strong>Solutions :</strong> $${finalS}$`;
+    }
+
+    function genEx5() {
+        const varName = rnd(1, 2) === 1 ? 'x' : 'y'; 
+        const a = rndNoZero(-10, 10), b = rndNoZero(-10, 10), c = rndNoZero(-10, 10), d = rndNoZero(-10, 10);
+        const type = rnd(1, 4); 
+        const mode = rnd(1, 2); 
+        const targetStr = mode === 1 ? 'un réel' : 'un imaginaire pur';
+        let stmt = "", sol = "", finalVal = "";
+
+        switch (type) {
+            case 1: stmt = `A = (${fmtSign(a, true)}${varName} ${fmtSign(b)}i) + (${fmtSign(c, true)} ${fmtSign(d)}${varName}i)`; 
+                    finalVal = mode === 1 ? fmtFrac(-b, d) : fmtFrac(-c, a); break;
+            case 2: stmt = `A = (${varName} ${fmtSign(a)}i)(${fmtSign(b, true)} ${fmtSign(c)}i)`; 
+                    finalVal = mode === 1 ? fmtFrac(-a * b, c) : fmtFrac(a * c, b); break;
+            case 3: stmt = `A = \\dfrac{${varName} ${fmtSign(a)}i}{${fmtSign(b, true)} ${fmtSign(c)}i}`; 
+                    finalVal = mode === 1 ? fmtFrac(a * b, c) : fmtFrac(-a * c, b); break;
+            case 4: stmt = `A = (${varName} ${fmtSign(a)} ${fmtSign(b)}i)^2`; 
+                    if(mode===1) finalVal = fmtFrac(-a,1); 
+                    else { let x1 = -a+Math.abs(b), x2=-a-Math.abs(b); finalVal=`${x1} \\text{ ou } ${x2}`; }
+                    break;
+        }
+        
+        // MODIFICATION POUR CORRIGER L'AFFICHAGE (Latex render fix)
+        // On utilise un conteneur div standard pour que l'équation ne soit pas écrasée
+        document.getElementById('ex5-stmt').innerHTML = `
+            <div style="text-align:center; width:100%;">
+                Trouver le réel <span style="font-weight:bold; color:var(--indigo-600);">$${varName}$</span> pour que
+                <div style="margin: 15px 0;">\\[ ${stmt} \\]</div>
+                soit ${targetStr}.
+            </div>
+        `;
+
+        document.getElementById('ex5-sol').innerHTML = `Poser la condition ${mode===1 ? "Im(A)=0" : "Re(A)=0"}.<br><strong>Réponse :</strong> $${varName} = ${finalVal}$`;
+    }
+
+    function genEx6() {}
+
+    // --- LOGIQUE SÉQUENTIELLE DU JEU ---
+
+    const exercises = [
+        { id: 1, title: "Algèbre de base", instruction: "Mettre sous forme algébrique", time: 60, gen: genEx1 },
+        { id: 2, title: "Puissances & Divisions", instruction: "Calculer la forme algébrique", time: 120, gen: genEx2 },
+        { id: 3, title: "Équations 1er degré", instruction: "Résoudre l'équation en z", time: 90, gen: genEx3 },
+        { id: 4, title: "Équations 2nd degré", instruction: "Résoudre dans C (sans Delta ou avec)", time: 150, gen: genEx4 },
+        { id: 5, title: "Analyse (Re/Im)", instruction: "Déterminer la nature du nombre", time: 120, gen: genEx5 }
+    ];
+
+    let currentIndex = 0;
+    let timerInterval;
+    let timeLeft;
+
+    function startSequence() {
+        document.getElementById('start-screen').style.display = 'none';
+        document.getElementById('game-screen').style.display = 'block';
+        loadExercise(0);
+    }
+
+    function loadExercise(index) {
+        currentIndex = index;
+        const ex = exercises[index];
+
+        // 1. UI Updates
+        document.getElementById('ex-title').innerText = ex.title;
+        document.getElementById('ex-instruction').innerText = ex.instruction;
+        document.getElementById('solution-box').style.display = 'none';
+        document.getElementById('btn-next-ex').style.display = 'none';
+        
+        // Reset Button
+        const btnSol = document.getElementById('btn-show-sol');
+        btnSol.style.display = 'inline-block';
+        btnSol.innerText = "Voir Solution";
+        btnSol.style.borderColor = "";
+        btnSol.style.color = "";
+
+        // Update Dots
+        for(let i=0; i<5; i++) {
+            const dot = document.getElementById(`dot-${i}`);
+            dot.className = "dot";
+            if (i < index) dot.classList.add('done');
+            if (i === index) dot.classList.add('active');
+        }
+
+        // 2. Generation Math
+        ex.gen();
+        const sourceStmt = document.getElementById(`ex${ex.id}-stmt`).innerHTML;
+        const sourceSol = document.getElementById(`ex${ex.id}-sol`).innerHTML;
+        document.getElementById('ex-statement').innerHTML = sourceStmt;
+        document.getElementById('solution-box').innerHTML = sourceSol;
+        MathJax.typesetPromise();
+
+        // 3. Timer
+        startTimer(ex.time);
+    }
+
+    function showSolution() {
+        document.getElementById('solution-box').style.display = 'block';
+        document.getElementById('btn-show-sol').style.display = 'none';
+        document.getElementById('btn-next-ex').style.display = 'inline-block';
+        stopTimer();
+    }
+
+    function nextExercise() {
+        if (currentIndex < exercises.length - 1) {
+            loadExercise(currentIndex + 1);
+        } else {
+            document.getElementById('game-screen').style.display = 'none';
+            document.getElementById('timer-text').style.display = 'none';
+            document.getElementById('end-screen').style.display = 'block';
+        }
+    }
+
+    function startTimer(seconds) {
+        clearInterval(timerInterval);
+        timeLeft = seconds;
+        const totalTime = seconds;
+        updateTimerDisplay();
+
+        const bar = document.getElementById('timer-bar');
+        bar.style.width = '100%';
+        bar.style.backgroundColor = 'var(--indigo-600)';
+
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            updateTimerDisplay();
+            
+            const pct = (timeLeft / totalTime) * 100;
+            bar.style.width = pct + '%';
+
+            if (pct < 30) bar.style.backgroundColor = 'var(--rose-500)';
+            else if (pct < 60) bar.style.backgroundColor = 'var(--amber-500)';
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                timeIsUp();
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        const m = Math.floor(timeLeft / 60).toString().padStart(2, '0');
+        const s = (timeLeft % 60).toString().padStart(2, '0');
+        document.getElementById('timer-text').innerText = `${m}:${s}`;
+    }
+
+    function stopTimer() {
+        clearInterval(timerInterval);
+    }
+
+    function timeIsUp() {
+        document.getElementById('timer-text').innerText = "Temps écoulé !";
+        document.getElementById('timer-bar').style.width = '0%';
+        const btnSol = document.getElementById('btn-show-sol');
+        btnSol.innerText = "Voir la réponse (Temps écoulé)";
+        btnSol.style.borderColor = "var(--rose-500)";
+        btnSol.style.color = "var(--rose-500)";
+    }
+
+</script>
+
+</body>
+</html>
