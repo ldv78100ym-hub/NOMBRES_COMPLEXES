@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MasterClass : Nombres Complexes (Trigonométrie)</title>
+    
+    <!-- Configuration MathJax 3 -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                packages: {'[+]': ['base', 'ams']}
+            },
+            options: {
+                ignoreHtmlClass: 'tex2jax_ignore',
+                processHtmlClass: 'tex2jax_process'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* Variables CSS pour l'accessibilité et les thèmes */
+        :root {
+            --bg-color: #f8f9fa;
+            --text-color: #212529;
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --danger-color: #dc3545;
+            --font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            --font-size: 16px;
+            --letter-spacing: normal;
+            --line-height: 1.6;
+        }
+
+        /* Mode Dyslexie et Malvoyants */
+        body.dys-mode {
+            --font-family: 'Comic Sans MS', 'OpenDyslexic', sans-serif;
+            --font-size: 18px;
+            --letter-spacing: 0.15em;
+            --line-height: 2;
+            word-spacing: 0.3em;
+        }
+
+        body.high-contrast {
+            --bg-color: #121212;
+            --text-color: #ffffff;
+            --primary-color: #4dabf7;
+            --secondary-color: #adb5bd;
+            --success-color: #40c057;
+            --danger-color: #fa5252;
+        }
+
+        body {
+            font-family: var(--font-family);
+            font-size: var(--font-size);
+            letter-spacing: var(--letter-spacing);
+            line-height: var(--line-height);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: rgba(128, 128, 128, 0.05);
+            padding: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--secondary-color);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        /* Contrôles d'accessibilité */
+        .accessibility-controls {
+            display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap;
+        }
+
+        button {
+            background-color: var(--primary-color); color: white;
+            border: none; padding: 12px 20px; border-radius: 6px;
+            cursor: pointer; font-family: inherit; font-size: inherit; font-weight: bold;
+            transition: opacity 0.2s;
+        }
+        button:hover { opacity: 0.9; }
+        button:disabled { background-color: var(--secondary-color); cursor: not-allowed; opacity: 0.5; }
+
+        .btn-success { background-color: var(--success-color); }
+        .btn-warning { background-color: #ff9800; color: #000; }
+
+        /* Styles spécifiques au Cours */
+        .course-section { background: var(--bg-color); padding: 10px; }
+        .theory-block { margin-bottom: 30px; }
+        .theory-block h2 { color: var(--primary-color); border-bottom: 2px solid var(--primary-color); padding-bottom: 5px; }
+        .highlight { background-color: rgba(13, 110, 253, 0.05); border-left: 5px solid var(--primary-color); padding: 15px; margin: 15px 0; border-radius: 4px; }
+        .example { background-color: rgba(25, 135, 84, 0.05); border-left: 5px solid var(--success-color); padding: 15px; margin: 15px 0; border-radius: 4px; }
+
+        /* Styles Activités */
+        .setup-section { margin-bottom: 20px; padding: 20px; border: 2px dashed var(--primary-color); border-radius: 8px; background: var(--bg-color); }
+        .question-block { margin-bottom: 30px; padding: 25px; border: 1px solid var(--secondary-color); border-radius: 8px; background: var(--bg-color); }
+        .pbl-context { background-color: rgba(13, 110, 253, 0.05); border-left: 5px solid var(--primary-color); padding: 20px; margin-bottom: 25px; font-style: italic; border-radius: 4px; }
+        .step-block { margin-left: 10px; margin-bottom: 20px; padding-left: 15px; border-left: 3px solid var(--primary-color); }
+
+        textarea {
+            width: 100%; height: 120px; margin-top: 10px; padding: 10px;
+            border: 2px solid var(--secondary-color); border-radius: 6px; font-family: inherit;
+            resize: vertical; background: var(--bg-color); color: var(--text-color);
+            box-sizing: border-box;
+        }
+
+        .options { list-style-type: none; padding: 0; }
+        .options li {
+            margin-bottom: 10px; padding: 12px;
+            background: rgba(128,128,128,0.1); border-radius: 5px; cursor: pointer;
+            border: 1px solid transparent;
+        }
+        .options li:hover { border-color: var(--primary-color); }
+        .options input[type="radio"] { margin-right: 10px; transform: scale(1.2); cursor: pointer; }
+
+        #timer-display { font-size: 1.2em; font-weight: bold; color: var(--danger-color); margin-bottom: 15px; }
+
+        /* Correction MathJax Fix */
+        .correction-wrapper {
+            position: absolute; left: -9999px; top: auto;
+            width: 1px; height: 1px; overflow: hidden;
+            background-color: rgba(25, 135, 84, 0.1);
+            border-left: 4px solid var(--success-color);
+            padding: 20px; margin-top: 20px; border-radius: 4px;
+        }
+        .correction-wrapper.visible { position: static; width: auto; height: auto; overflow: visible; }
+        .correction-wrapper h4 { color: var(--success-color); margin-top: 0; }
+
+        canvas { background-color: #fff; border: 1px solid #ccc; border-radius: 4px; margin-top: 15px; max-width: 100%; }
+
+        /* Modale */
+        .modal {
+            display: none; position: fixed; z-index: 1000; left: 0; top: 0;
+            width: 100%; height: 100%; background-color: rgba(0,0,0,0.6);
+        }
+        .modal-content {
+            background-color: var(--bg-color); color: var(--text-color);
+            margin: 5% auto; padding: 30px; border: 1px solid var(--secondary-color);
+            width: 80%; max-width: 700px; border-radius: 8px; box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .close { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+
+        @media print {
+            body { background: white; color: black; }
+            .accessibility-controls, #setup-screen, button, .course-section { display: none !important; }
+            .container { border: none; padding: 0; box-shadow: none; }
+            .correction-wrapper {
+                position: static !important; width: auto !important; height: auto !important;
+                overflow: visible !important; border-left: 4px solid black; break-inside: avoid;
+            }
+            textarea { border: 1px solid #000; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="accessibility-controls">
+        <button onclick="document.body.classList.toggle('dys-mode')">Mode Dys</button>
+        <button onclick="document.body.classList.toggle('high-contrast')">Contraste Élevé</button>
+        <button onclick="zoomText(1)">A+</button>
+        <button onclick="zoomText(-1)">A-</button>
+        <button onclick="document.getElementById('copyright-modal').style.display='block'" style="background-color: var(--secondary-color);">Droits d'auteur</button>
+    </div>
+
+    <!-- Écran du Cours -->
+    <div id="course-screen" class="course-section">
+        <h1>📚 Cours : Forme Trigonométrique d'un Nombre Complexe</h1>
+        
+        <div class="theory-block">
+            <h2>1. Définitions et Représentation Géométrique</h2>
+            <p>Le plan complexe est rapporté à un repère orthonormé direct $(O; \vec{u}, \vec{v})$. À tout nombre complexe $z = a + ib$ (avec $a$ et $b$ réels), on associe son point image $M$ de coordonnées $(a; b)$.</p>
+            <ul>
+                <li><strong>Le module</strong> de $z$, noté $|z|$, représente la distance géométrique $OM$. Il se calcule par : $|z| = \sqrt{a^2 + b^2}$.</li>
+                <li><strong>Un argument</strong> de $z$ (si $z \neq 0$), noté $\arg(z)$, est une mesure en radians de l'angle orienté $(\vec{u}, \vec{OM})$.</li>
+            </ul>
+            <div class="highlight">
+                <strong>Théorème - L'écriture trigonométrique :</strong><br>
+                Tout nombre complexe non nul $z$ admet une écriture de la forme :
+                $$z = r(\cos(\theta) + i\sin(\theta))$$
+                où $r = |z|$ est strictement positif et $\theta \equiv \arg(z) \ [2\pi]$.
+            </div>
+        </div>
+
+        <div class="theory-block">
+            <h2>2. Passage : Algébrique vers Trigonométrique</h2>
+            <p>Soit $z = a + ib$. La méthode rigoureuse pour passer à la forme trigonométrique est composée de trois étapes :</p>
+            <ol>
+                <li><strong>Calculer le module :</strong> $r = \sqrt{a^2 + b^2}$.</li>
+                <li><strong>Factoriser ou diviser :</strong> On utilise les relations $\cos(\theta) = \dfrac{a}{r}$ et $\sin(\theta) = \dfrac{b}{r}$.</li>
+                <li><strong>Déduire l'argument :</strong> On utilise les valeurs exactes remarquables du cercle trigonométrique pour trouver $\theta$.</li>
+            </ol>
+            <div class="example">
+                <strong>Exemple type :</strong> Donner la forme trigonométrique de $z = 1 - i\sqrt{3}$.<br>
+                1. <em>Module</em> : $r = |z| = \sqrt{1^2 + (-\sqrt{3})^2} = \sqrt{1 + 3} = 2$.<br>
+                2. <em>Trigonométrie</em> : On cherche $\theta$ tel que $\cos(\theta) = \dfrac{1}{2}$ et $\sin(\theta) = \dfrac{-\sqrt{3}}{2} = -\dfrac{\sqrt{3}}{2}$.<br>
+                3. <em>Argument</em> : Le cosinus est positif et le sinus est négatif (4ème quadrant). L'angle remarquable est $\theta = -\dfrac{\pi}{3} \ [2\pi]$.<br>
+                <strong>Conclusion :</strong> $z = 2\left(\cos\left(-\dfrac{\pi}{3}\right) + i\sin\left(-\dfrac{\pi}{3}\right)\right)$.
+            </div>
+        </div>
+
+        <div class="theory-block">
+            <h2>3. Passage : Trigonométrique vers Algébrique</h2>
+            <p>Le passage inverse est beaucoup plus direct. Il s'agit simplement d'évaluer le cosinus et le sinus à l'aide des fractions irréductibles du cercle trigonométrique, puis de développer l'expression.</p>
+            <div class="example">
+                <strong>Exemple type :</strong> Soit $z = 4\left(\cos\left(\dfrac{5\pi}{6}\right) + i\sin\left(\dfrac{5\pi}{6}\right)\right)$. Quelle est sa forme algébrique ?<br>
+                1. <em>Évaluation</em> : On sait que $\cos\left(\dfrac{5\pi}{6}\right) = -\dfrac{\sqrt{3}}{2}$ et $\sin\left(\dfrac{5\pi}{6}\right) = \dfrac{1}{2}$.<br>
+                2. <em>Développement</em> : $z = 4\left(-\dfrac{\sqrt{3}}{2} + i\dfrac{1}{2}\right) = 4 \times \left(-\dfrac{\sqrt{3}}{2}\right) + 4 \times \left(i\dfrac{1}{2}\right) = -2\sqrt{3} + 2i$.<br>
+                <strong>Conclusion :</strong> La forme algébrique est $z = -2\sqrt{3} + 2i$.
+            </div>
+        </div>
+
+        <div class="theory-block">
+            <h2>4. Interprétation et Lecture Graphique</h2>
+            <p>La forme trigonométrique permet de lier directement l'algèbre et la géométrie de la figure.</p>
+            <ul>
+                <li><strong>Déduire la forme depuis un graphique :</strong> Si un point $M$ est placé dans le plan complexe, son affixe $z_M$ a pour module la distance géométrique $OM$ (mesurable à la règle ou via Pythagore) et pour argument l'angle orienté entre l'axe horizontal droit et le vecteur $\vec{OM}$ (mesurable au rapporteur).</li>
+                <li><strong>Construire le point depuis la forme trigonométrique :</strong> Pour placer le point $M$ d'affixe $z = r(\cos(\theta) + i\sin(\theta))$, on trace le cercle de centre $O$ et de rayon $r$. Ensuite, on trace la demi-droite formant un angle $\theta$ avec l'axe positif des réels. L'intersection précise de cette demi-droite et du cercle donne le point $M$.</li>
+            </ul>
+        </div>
+
+        <button class="btn-success" onclick="showSetup()" style="font-size: 1.2em; margin-top: 20px; width: 100%;">✅ J'ai assimilé le cours. Passer aux Activités !</button>
+    </div>
+
+    <!-- Écran de configuration (Caché au départ) -->
+    <div id="setup-screen" style="display: none;">
+        <h1>Plateforme d'Apprentissage : Nombres Complexes</h1>
+        
+        <div class="setup-section">
+            <h3>1. Choisir le type d'activité</h3>
+            <label><input type="radio" name="mode" value="exercice" checked onchange="updateTimingOptions()"> <strong>Exercices Guidés (Méthode)</strong> : QCM par étapes (module, cos/sin, argument).</label><br><br>
+            <label><input type="radio" name="mode" value="qcm" onchange="updateTimingOptions()"> <strong>QCM d'Entraînement Rapide</strong> : Trouver directement la forme trigonométrique finale.</label><br><br>
+            <label><input type="radio" name="mode" value="pbl" onchange="updateTimingOptions()"> <strong>Situation Problème (PBL / Bac)</strong> : Énoncé libre. L'élève rédige et structure sa propre recherche.</label>
+        </div>
+
+        <div class="setup-section">
+            <h3>2. Déroulement (Désactivé en mode PBL)</h3>
+            <label><input type="radio" name="timing" value="none" id="timing-none" checked> Afficher toutes les questions d'un coup (Sans chronomètre)</label><br>
+            <label><input type="radio" name="timing" value="timed" id="timing-timed"> Affichage diapo par diapo (Avec chronomètre adapté)</label>
+        </div>
+
+        <button class="btn-primary" onclick="startActivity()">Démarrer la séance</button>
+        <button class="btn-warning" onclick="showCourse()" style="margin-left: 15px;">Retourner au Cours</button>
+    </div>
+
+    <!-- Écran d'activité -->
+    <div id="activity-screen" style="display: none;">
+        <h1 id="activity-title">Activité en cours</h1>
+        <div id="timer-display" style="display: none;">Temps restant : <span id="time-left"></span>s</div>
+        
+        <div id="content-area"></div>
+
+        <button id="btn-next" onclick="nextSlide()" style="display:none; margin-top: 20px;" class="btn-primary">Question suivante</button>
+        <button id="btn-submit" class="btn-success" onclick="submitActivity()" style="display:none; margin-top: 20px;">Valider et analyser la correction détaillée</button>
+        
+        <div id="results-actions" style="display: none; margin-top: 25px; gap: 15px; flex-wrap: wrap;">
+            <button class="btn-primary" onclick="window.print()">🖨️ Imprimer le PDF de la séance corrigée</button>
+            <button class="btn-primary" onclick="downloadJSON()">💾 Télécharger le rapport de l'élève (JSON)</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modale Droits d'Auteur -->
+<div id="copyright-modal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="document.getElementById('copyright-modal').style.display='none'">&times;</span>
+        <h2>⚖️ Droits d'Auteur et Licence d'Utilisation</h2>
+        <p><strong>Auteur :</strong> Yann Merdy (yann.merdy@gmail.com) - Mai 2026</p>
+        <p><strong>Licence d'Utilisation Non Commerciale</strong></p>
+        <p>Ce code HTML/CSS/JavaScript ainsi que le contenu généré par l'application ('MasterClass Nombres Complexes') sont la propriété intellectuelle exclusive de l'auteur, Yann Merdy.</p>
+        <p><strong>Conditions :</strong></p>
+        <ul>
+            <li><strong>Utilisation Privée et Éducative (Autorisée) :</strong> Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code et son contenu uniquement à des fins personnelles, éducatives et non lucratives.</li>
+            <li><strong>Utilisation Commerciale (Interdite) :</strong> Toute utilisation, distribution, intégration ou reproduction du code ou du contenu (total ou partiel) à des fins commerciales, lucratives ou professionnelles est strictement interdite sans un accord écrit préalable et explicite de l'auteur.</li>
+        </ul>
+        <p><strong>Attribution :</strong> Toute reproduction ou modification doit conserver la mention de l'auteur originale (Yann Merdy) et la présente notice de droits d'auteur.</p>
+        <p>Pour toute demande d'utilisation commerciale ou de licence spécifique, veuillez contacter l'auteur à l'adresse indiquée ci-dessus.</p>
+    </div>
+</div>
+
+<script>
+    /* ==========================================================================
+       GESTION DE LA NAVIGATION (COURS <-> SETUP)
+       ========================================================================== */
+    function showSetup() {
+        document.getElementById('course-screen').style.display = 'none';
+        document.getElementById('setup-screen').style.display = 'block';
+        window.scrollTo(0, 0);
+    }
+
+    function showCourse() {
+        document.getElementById('setup-screen').style.display = 'none';
+        document.getElementById('course-screen').style.display = 'block';
+        window.scrollTo(0, 0);
+    }
+
+    /* ==========================================================================
+       BASES DE DONNÉES ET VARIABLES GLOBALES
+       ========================================================================== */
+
+    const baseQuestions = [
+        { z: "1 + i", a: "1", b: "1", r: "\\sqrt{2}", th: "\\dfrac{\\pi}{4}", cos: "\\dfrac{\\sqrt{2}}{2}", sin: "\\dfrac{\\sqrt{2}}{2}", av: 1, bv: 1 },
+        { z: "-1 + i", a: "-1", b: "1", r: "\\sqrt{2}", th: "\\dfrac{3\\pi}{4}", cos: "-\\dfrac{\\sqrt{2}}{2}", sin: "\\dfrac{\\sqrt{2}}{2}", av: -1, bv: 1 },
+        { z: "1 - i", a: "1", b: "-1", r: "\\sqrt{2}", th: "-\\dfrac{\\pi}{4}", cos: "\\dfrac{\\sqrt{2}}{2}", sin: "-\\dfrac{\\sqrt{2}}{2}", av: 1, bv: -1 },
+        { z: "\\sqrt{3} + i", a: "\\sqrt{3}", b: "1", r: "2", th: "\\dfrac{\\pi}{6}", cos: "\\dfrac{\\sqrt{3}}{2}", sin: "\\dfrac{1}{2}", av: Math.sqrt(3), bv: 1 },
+        { z: "\\sqrt{3} - i", a: "\\sqrt{3}", b: "-1", r: "2", th: "-\\dfrac{\\pi}{6}", cos: "\\dfrac{\\sqrt{3}}{2}", sin: "-\\dfrac{1}{2}", av: Math.sqrt(3), bv: -1 },
+        { z: "-\\sqrt{3} + i", a: "-\\sqrt{3}", b: "1", r: "2", th: "\\dfrac{5\\pi}{6}", cos: "-\\dfrac{\\sqrt{3}}{2}", sin: "\\dfrac{1}{2}", av: -Math.sqrt(3), bv: 1 },
+        { z: "1 + i\\sqrt{3}", a: "1", b: "\\sqrt{3}", r: "2", th: "\\dfrac{\\pi}{3}", cos: "\\dfrac{1}{2}", sin: "\\dfrac{\\sqrt{3}}{2}", av: 1, bv: Math.sqrt(3) },
+        { z: "-1 - i\\sqrt{3}", a: "-1", b: "-\\sqrt{3}", r: "2", th: "-\\dfrac{2\\pi}{3}", cos: "-\\dfrac{1}{2}", sin: "-\\dfrac{\\sqrt{3}}{2}", av: -1, bv: -Math.sqrt(3) },
+        { z: "2 + 2i", a: "2", b: "2", r: "2\\sqrt{2}", th: "\\dfrac{\\pi}{4}", cos: "\\dfrac{\\sqrt{2}}{2}", sin: "\\dfrac{\\sqrt{2}}{2}", av: 2, bv: 2 },
+        { z: "3\\sqrt{3} + 3i", a: "3\\sqrt{3}", b: "3", r: "6", th: "\\dfrac{\\pi}{6}", cos: "\\dfrac{\\sqrt{3}}{2}", sin: "\\dfrac{1}{2}", av: 3*Math.sqrt(3), bv: 3 }
+    ];
+
+    const dataPBL = [
+        {
+            title: "Problème 1 : Puissances et Réalité",
+            context: "On considère le nombre complexe $z = \\sqrt{3} + i$. L'objectif est d'étudier la nature du nombre $Z = z^{12}$.",
+            steps: [
+                "1. Déterminez la forme trigonométrique de $z$. Précisez la méthode pour le module et l'argument.",
+                "2. En utilisant la formule de Moivre, exprimez $Z = z^{12}$ sous forme trigonométrique.",
+                "3. En déduire si $Z$ est un nombre réel ou imaginaire pur. Justifiez par le calcul."
+            ],
+            correction: `<h4>Correction Détaillée</h4>
+                <p><strong>Théorème :</strong> Soit $z = a + ib$. $|z| = \\sqrt{a^2 + b^2}$. Si $z = r(\\cos(\\theta) + i\\sin(\\theta))$, alors $z^n = r^n(\\cos(n\\theta) + i\\sin(n\\theta))$.</p>
+                <p>1. $|z| = \\sqrt{(\\sqrt{3})^2 + 1^2} = \\sqrt{4} = 2$. <br>
+                $\\cos(\\theta) = \\dfrac{\\sqrt{3}}{2}$ et $\\sin(\\theta) = \\dfrac{1}{2} \\implies \\theta = \\dfrac{\\pi}{6} \\ [2\\pi]$.<br>
+                D'où $z = 2\\left(\\cos\\left(\\dfrac{\\pi}{6}\\right) + i\\sin\\left(\\dfrac{\\pi}{6}\\right)\\right)$.</p>
+                <p>2. $Z = z^{12} = \\left[2\\left(\\cos\\left(\\dfrac{\\pi}{6}\\right) + i\\sin\\left(\\dfrac{\\pi}{6}\\right)\\right)\\right]^{12} = 2^{12}\\left(\\cos\\left(12 \\times \\dfrac{\\pi}{6}\\right) + i\\sin\\left(12 \\times \\dfrac{\\pi}{6}\\right)\\right) = 4096(\\cos(2\\pi) + i\\sin(2\\pi))$.</p>
+                <p>3. Comme $\\cos(2\\pi) = 1$ et $\\sin(2\\pi) = 0$, $Z = 4096(1 + 0i) = 4096$. $Z$ est un <strong>réel strictement positif</strong>.</p>`,
+            canvas: { r: 2, th: Math.PI/6, av: Math.sqrt(3), bv: 1 }
+        },
+        {
+            title: "Problème 2 : Géométrie et Quotient",
+            context: "Dans le plan complexe, on donne les points $A(2)$, $B(1-i\\sqrt{3})$ et $C(1+i\\sqrt{3})$. On étudie le quotient $q = \\dfrac{z_C - z_A}{z_B - z_A}$.",
+            steps: [
+                "1. Calculez les affixes $z_C - z_A$ et $z_B - z_A$ sous forme algébrique.",
+                "2. Déterminez le module et l'argument de ce quotient $q$.",
+                "3. Interprétez géométriquement $|q|$ et $\\arg(q)$ pour donner la nature du triangle $ABC$."
+            ],
+            correction: `<h4>Correction Détaillée</h4>
+                <p><strong>Rappels de cours :</strong><br>
+                $\\left|\\dfrac{z_C-z_A}{z_B-z_A}\\right| = \\dfrac{AC}{AB}$ et $\\arg(q) = (\\vec{AB}, \\vec{AC}) \\ [2\\pi]$.</p>
+                <p>1. $z_C - z_A = 1+i\\sqrt{3} - 2 = -1+i\\sqrt{3}$ et $z_B - z_A = -1-i\\sqrt{3}$.</p>
+                <p>2. $|z_C-z_A| = \\sqrt{(-1)^2 + (\\sqrt{3})^2} = 2$ et $|z_B-z_A| = 2$, donc $|q| = 1$. <br>
+                $\\arg(z_C-z_A) = \\dfrac{2\\pi}{3}$ et $\\arg(z_B-z_A) = -\\dfrac{2\\pi}{3}$.<br>
+                $\\arg(q) = \\dfrac{2\\pi}{3} - \\left(-\\dfrac{2\\pi}{3}\\right) = \\dfrac{4\\pi}{3} \\equiv -\\dfrac{2\\pi}{3} \\ [2\\pi]$.</p>
+                <p>3. $|q|=1 \\implies AC=AB$. L'angle orienté mesure $-\\dfrac{2\\pi}{3}$ rad (soit $-120^{\\circ}$). Par symétrie du problème autour de l'axe des réels, on démontre que $AB=BC=AC$. Le triangle est <strong>équilatéral</strong>.</p>`,
+            canvas: { r: 2, th: 2*Math.PI/3, av: -1, bv: Math.sqrt(3) }
+        }
+    ];
+
+    const CHOICES_LETTERS = ['A', 'B', 'C', 'D', 'E'];
+    let currentMode = '';
+    let isTimed = false;
+    let activityData = [];
+    let studentResults = [];
+    let globalCorrectIndexCycle = 0;
+    
+    // Variables pour le chronomètre
+    let slideIndex = 0;
+    let timerInterval;
+    let timeLeft = 0;
+
+    /* ==========================================================================
+       UTILITAIRES
+       ========================================================================== */
+
+    function shuffle(array) {
+        let currentIndex = array.length, randomIndex;
+        while (currentIndex !== 0) {
+            randomIndex = Math.floor(Math.random() * currentIndex);
+            currentIndex--;
+            [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+        }
+        return array;
+    }
+
+    function zoomText(step) {
+        const root = document.documentElement;
+        let currentSize = parseFloat(getComputedStyle(root).getPropertyValue('--font-size'));
+        root.style.setProperty('--font-size', (currentSize + step * 2) + 'px');
+    }
+
+    function updateTimingOptions() {
+        const mode = document.querySelector('input[name="mode"]:checked').value;
+        const timingRadios = document.querySelectorAll('input[name="timing"]');
+        if (mode === 'pbl') {
+            document.getElementById('timing-none').checked = true;
+            timingRadios.forEach(r => r.disabled = true);
+        } else {
+            timingRadios.forEach(r => r.disabled = false);
+        }
+    }
+
+    /* ==========================================================================
+       GÉNÉRATION DES DONNÉES
+       ========================================================================== */
+
+    function generateOptionsList(correctText, distractorsArray) {
+        let optionsList = [];
+        let correctPos = globalCorrectIndexCycle % 5;
+        globalCorrectIndexCycle++;
+
+        let distIndex = 0;
+        for (let i = 0; i < 5; i++) {
+            if (i === correctPos) {
+                if (i === 4) optionsList.push({ text: "Autre", isCorrect: true, value: "Autre" });
+                else optionsList.push({ text: correctText, isCorrect: true, value: correctText });
+            } else if (i === 4) {
+                optionsList.push({ text: "Autre", isCorrect: false, value: "Autre" });
+            } else {
+                let dText = distractorsArray[distIndex] || "Erreur de calcul";
+                optionsList.push({ text: dText, isCorrect: false, value: dText });
+                distIndex++;
+            }
+        }
+        return optionsList.map((opt, i) => ({ letter: CHOICES_LETTERS[i], ...opt }));
+    }
+
+    function buildActivityData() {
+        activityData = [];
+        globalCorrectIndexCycle = Math.floor(Math.random() * 5); 
+
+        if (currentMode === 'pbl') {
+            activityData = [...dataPBL];
+        } else {
+            let selectedBases = shuffle([...baseQuestions]).slice(0, 4);
+            selectedBases.forEach((base, index) => {
+                let correctTrigo = `$${base.r}\\left(\\cos\\left(${base.th}\\right) + i\\sin\\left(${base.th}\\right)\\right)$`;
+                let distTrigo = [
+                    `$${base.r}\\left(\\cos\\left(-${base.th}\\right) + i\\sin\\left(-${base.th}\\right)\\right)$`,
+                    `$\\dfrac{1}{${base.r}}\\left(\\cos\\left(${base.th}\\right) + i\\sin\\left(${base.th}\\right)\\right)$`,
+                    `$${base.r}\\left(\\sin\\left(${base.th}\\right) + i\\cos\\left(${base.th}\\right)\\right)$`,
+                    `$${base.r}\\left(\\cos\\left(${base.th}\\right) - i\\sin\\left(${base.th}\\right)\\right)$`
+                ];
+
+                if (currentMode === 'qcm') {
+                    activityData.push({
+                        id: index, type: 'qcm', base: base, correctStr: correctTrigo,
+                        options: generateOptionsList(correctTrigo, distTrigo)
+                    });
+                } else {
+                    activityData.push({
+                        id: index, type: 'exercice', base: base, correctStr: correctTrigo,
+                        modOptions: generateOptionsList(`$${base.r}$`, [`$${base.a}$`, `$\\sqrt{${base.a}^2}$`, `$${base.r}^2$`, `$1$`]),
+                        cossinOptions: generateOptionsList(`$\\cos(\\theta)=${base.cos}$ et $\\sin(\\theta)=${base.sin}$`, [
+                            `$\\cos(\\theta)=${base.sin}$ et $\\sin(\\theta)=${base.cos}$`,
+                            `$\\cos(\\theta)=-${base.cos}$ et $\\sin(\\theta)=-${base.sin}$`,
+                            `$\\cos(\\theta)=${base.cos}$ et $\\sin(\\theta)=-${base.sin}$`,
+                            `$\\cos(\\theta)=-${base.cos}$ et $\\sin(\\theta)=${base.sin}$`
+                        ]),
+                        argOptions: generateOptionsList(`$${base.th}$`, [`$-${base.th}$`, `$\\dfrac{\\pi}{2}$`, `$\\pi$`, `$0$`])
+                    });
+                }
+            });
+        }
+    }
+
+    /* ==========================================================================
+       MOTEUR D'AFFICHAGE ET DE RENDU HTML
+       ========================================================================== */
+
+    function startActivity() {
+        currentMode = document.querySelector('input[name="mode"]:checked').value;
+        isTimed = document.querySelector('input[name="timing"]:checked').value === 'timed' && currentMode !== 'pbl';
+        
+        document.getElementById('setup-screen').style.display = 'none';
+        document.getElementById('activity-screen').style.display = 'block';
+        
+        const titles = { 'exercice': "Exercices Guidés (Méthodologie)", 'qcm': "QCM d'Entraînement Rapide", 'pbl': "Situation Problème (PBL / Type Bac)" };
+        document.getElementById('activity-title').innerText = titles[currentMode];
+
+        buildActivityData();
+        slideIndex = 0;
+        studentResults = [];
+
+        if (currentMode === 'pbl') {
+            renderPBL();
+            document.getElementById('btn-submit').style.display = 'block';
+        } else {
+            if (!isTimed) {
+                renderAllQCM();
+                document.getElementById('btn-submit').style.display = 'block';
+            } else {
+                document.getElementById('timer-display').style.display = 'block';
+                document.getElementById('btn-next').style.display = 'block';
+                renderSlide(slideIndex);
+                startTimer();
+            }
+        }
+        MathJax.typesetPromise();
+    }
+
+    function renderPBL() {
+        const area = document.getElementById('content-area');
+        area.innerHTML = '';
+        activityData.forEach((prob, idx) => {
+            let html = `<div class="question-block" id="block-${idx}">
+                <h3>${prob.title}</h3>
+                <div class="pbl-context">${prob.context}</div>`;
+            prob.steps.forEach((step, sIdx) => {
+                html += `<div class="step-block">
+                    <p><strong>Question :</strong> ${step}</p>
+                    <textarea id="ans-${idx}-${sIdx}" placeholder="Rédigez votre démonstration mathématique ici..."></textarea>
+                </div>`;
+            });
+            html += `<div id="corr-${idx}" class="correction-wrapper">${prob.correction}
+                <canvas id="canvas-${idx}" width="250" height="250"></canvas>
+            </div></div>`;
+            area.innerHTML += html;
+        });
+        setTimeout(() => { activityData.forEach((p, i) => drawCanvasUnified(p.canvas, `canvas-${i}`)); }, 300);
+    }
+
+    function renderAllQCM() {
+        const container = document.getElementById('content-area');
+        container.innerHTML = '';
+        activityData.forEach((q, idx) => { container.innerHTML += buildQCMHTML(q, idx); });
+        setTimeout(() => { activityData.forEach((q, i) => drawCanvasUnified(q.base, `canvas-${i}`)); }, 300);
+    }
+
+    function renderSlide(index) {
+        const container = document.getElementById('content-area');
+        container.innerHTML = buildQCMHTML(activityData[index], index);
+        setTimeout(() => { drawCanvasUnified(activityData[index].base, `canvas-${index}`); }, 100);
+        MathJax.typesetPromise();
+    }
+
+    function buildOptionsHTML(optionsArray, inputName) {
+        let html = `<ul class="options">`;
+        optionsArray.forEach(opt => {
+            html += `<li><label><input type="radio" name="${inputName}" value="${opt.letter}"> <strong>${opt.letter}.</strong> ${opt.text}</label></li>`;
+        });
+        html += `</ul>`;
+        return html;
+    }
+
+    function buildQCMHTML(q, index) {
+        let html = `<div class="question-block" id="block-${index}">
+            <h3>Question ${index + 1}</h3>
+            <p>Soit le nombre complexe $z = ${q.base.z}$.</p>`;
+
+        if (q.type === 'qcm') {
+            html += `<p>Quelle est son écriture trigonométrique exacte ?</p>
+                     ${buildOptionsHTML(q.options, `qcm_${index}`)}`;
+        } else {
+            html += `<div class="step-block"><p><strong>Étape 1 :</strong> Le module $|z|$ est :</p>
+                     ${buildOptionsHTML(q.modOptions, `mod_${index}`)}</div>
+                     <div class="step-block"><p><strong>Étape 2 :</strong> Les valeurs de $\\cos(\\theta)$ et $\\sin(\\theta)$ sont :</p>
+                     ${buildOptionsHTML(q.cossinOptions, `cossin_${index}`)}</div>
+                     <div class="step-block"><p><strong>Étape 3 :</strong> L'argument principal $\\theta$ est :</p>
+                     ${buildOptionsHTML(q.argOptions, `arg_${index}`)}</div>`;
+        }
+
+        html += `
+            <div class="correction-wrapper" id="corr-${index}">
+                <h4>Correction Pédagogique Détaillée</h4>
+                <p><strong>Application du cours :</strong><br>
+                1. $|z| = \\sqrt{(${q.base.a})^2 + (${q.base.b})^2} = ${q.base.r}$.<br>
+                2. $\\cos(\\theta) = \\dfrac{${q.base.a}}{${q.base.r}} = ${q.base.cos}$ et $\\sin(\\theta) = \\dfrac{${q.base.b}}{${q.base.r}} = ${q.base.sin}$.<br>
+                3. D'après le cercle trigonométrique, $\\theta = ${q.base.th} \\ [2\\pi]$.</p>
+                <p><strong>Conclusion :</strong> ${q.correctStr}</p>
+                <canvas id="canvas-${index}" width="250" height="250"></canvas>
+            </div>
+        </div>`;
+        return html;
+    }
+
+    function drawCanvasUnified(obj, canvasId) {
+        const canvas = document.getElementById(canvasId);
+        if(!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const cx = 125, cy = 125, scale = 35; 
+
+        ctx.clearRect(0,0,250,250);
+        
+        ctx.beginPath(); ctx.strokeStyle = '#aaa';
+        ctx.moveTo(0, cy); ctx.lineTo(250, cy);
+        ctx.moveTo(cx, 0); ctx.lineTo(cx, 250); ctx.stroke();
+
+        let radius = 0;
+        if (typeof obj.r === 'string' && obj.r.includes('sqrt')) {
+            radius = Math.sqrt(parseInt(obj.r.replace(/[^0-9]/g, '')));
+        } else {
+            radius = parseFloat(obj.r) || 2;
+        }
+
+        ctx.beginPath(); ctx.setLineDash([5, 5]);
+        ctx.arc(cx, cy, radius * scale, 0, 2*Math.PI); ctx.stroke(); ctx.setLineDash([]);
+
+        const px = cx + parseFloat(obj.av) * scale;
+        const py = cy - parseFloat(obj.bv) * scale;
+        
+        const style = getComputedStyle(document.body);
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py);
+        ctx.strokeStyle = style.getPropertyValue('--primary-color').trim() || '#0d6efd';
+        ctx.lineWidth = 2; ctx.stroke();
+
+        ctx.beginPath(); ctx.fillStyle = style.getPropertyValue('--danger-color').trim() || '#dc3545';
+        ctx.arc(px, py, 4, 0, 2*Math.PI); ctx.fill();
+        ctx.fillStyle = style.getPropertyValue('--text-color').trim() || '#000'; 
+        ctx.font = "14px Arial"; ctx.fillText('z', px + 8, py - 8);
+    }
+
+    /* ==========================================================================
+       GESTION DU TEMPS ET VALIDATION
+       ========================================================================== */
+
+    function startTimer() {
+        timeLeft = currentMode === 'exercice' ? 180 : 120; 
+        document.getElementById('time-left').innerText = timeLeft;
+        clearInterval(timerInterval);
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            document.getElementById('time-left').innerText = timeLeft;
+            if (timeLeft <= 0) { clearInterval(timerInterval); nextSlide(); }
+        }, 1000);
+    }
+
+    function nextSlide() {
+        saveDataQCM(slideIndex);
+        slideIndex++;
+        if (slideIndex < activityData.length) {
+            renderSlide(slideIndex); startTimer();
+        } else {
+            clearInterval(timerInterval);
+            document.getElementById('timer-display').style.display = 'none';
+            document.getElementById('btn-next').style.display = 'none';
+            submitActivity();
+        }
+    }
+
+    function checkAnswer(optionsArray, selectedLetter) {
+        if (!selectedLetter) return { isCorrect: false, letter: "Aucune" };
+        let opt = optionsArray.find(o => o.letter === selectedLetter);
+        return { isCorrect: opt ? opt.isCorrect : false, letter: selectedLetter };
+    }
+
+    function saveDataQCM(idx) {
+        let q = activityData[idx];
+        let result = { questionId: idx + 1, type: q.type, z: q.base.z };
+        
+        if (q.type === 'qcm') {
+            let sel = document.querySelector(`input[name="qcm_${idx}"]:checked`);
+            let ans = checkAnswer(q.options, sel ? sel.value : null);
+            result.userAnswer = ans.letter; result.isOk = ans.isCorrect;
+        } else {
+            let modSel = document.querySelector(`input[name="mod_${idx}"]:checked`);
+            let cosSel = document.querySelector(`input[name="cossin_${idx}"]:checked`);
+            let argSel = document.querySelector(`input[name="arg_${idx}"]:checked`);
+            
+            result.stepModOk = checkAnswer(q.modOptions, modSel ? modSel.value : null).isCorrect;
+            result.stepCosOk = checkAnswer(q.cossinOptions, cosSel ? cosSel.value : null).isCorrect;
+            result.stepArgOk = checkAnswer(q.argOptions, argSel ? argSel.value : null).isCorrect;
+            result.isOk = result.stepModOk && result.stepCosOk && result.stepArgOk;
+        }
+        studentResults[idx] = result;
+    }
+
+    function submitActivity() {
+        document.getElementById('btn-submit').style.display = 'none';
+        document.getElementById('results-actions').style.display = 'flex';
+        studentResults = [];
+
+        if (currentMode === 'pbl') {
+            activityData.forEach((prob, idx) => {
+                document.getElementById(`corr-${idx}`).classList.add('visible');
+                let responses = [];
+                prob.steps.forEach((step, sIdx) => {
+                    responses.push({ question: step, student_text: document.getElementById(`ans-${idx}-${sIdx}`).value });
+                });
+                studentResults.push({ problem: prob.title, data: responses });
+            });
+        } else {
+            if (!isTimed) { for (let i = 0; i < activityData.length; i++) saveDataQCM(i); } 
+            else { renderAllQCM(); }
+
+            activityData.forEach((q, i) => {
+                const block = document.getElementById(`block-${i}`);
+                const corr = document.getElementById(`corr-${i}`);
+                corr.classList.add('visible');
+
+                if (studentResults[i].isOk) {
+                    block.style.borderColor = "var(--success-color)"; block.style.borderWidth = "2px";
+                } else {
+                    block.style.borderColor = "var(--danger-color)"; block.style.borderWidth = "2px";
+                }
+            });
+        }
+        MathJax.typesetPromise();
+    }
+
+    function downloadJSON() {
+        const jsonExport = { date: new Date().toISOString(), mode: currentMode, rapport: studentResults };
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(jsonExport, null, 4));
+        const a = document.createElement('a');
+        a.href = dataStr; a.download = "rapport_masterclass_complexes.json";
+        document.body.appendChild(a); a.click(); a.remove();
+    }
+</script>
+
+</body>
+</html>
